@@ -38,11 +38,15 @@ td,th{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-alig
 code{font-size:.85em}
 a.src{font-size:.82rem;color:var(--acc)}
 .top{display:block;text-align:right;font-size:.8rem;margin-top:10px;color:var(--mut)}
+abbr.g{text-decoration:none;border-bottom:1.5px dotted var(--acc);cursor:help}
+#pop{position:fixed;left:10px;right:10px;bottom:14px;max-width:560px;margin:0 auto;background:var(--fg);color:var(--bg);border-radius:12px;padding:12px 40px 12px 14px;font-size:.92rem;box-shadow:0 6px 24px rgba(0,0,0,.3);display:none;z-index:9}
+#pop b{display:block;font-size:1rem;margin-bottom:2px}
+#pop button{position:absolute;top:6px;right:8px;background:none;border:0;color:inherit;font-size:1.3rem;cursor:pointer}
 </style>
 </head>
 <body><main id="topo">
 <h1>Leituras — 3ª leva</h1>
-<div class="sub">Resumo seção a seção de 7 artigos sobre compliance de privacidade (GDPR/LGPD) em software. Toque num artigo para abrir. As figuras foram extraídas dos próprios artigos.</div>
+<div class="sub">Resumo seção a seção de 7 artigos sobre compliance de privacidade (GDPR/LGPD) em software. Toque num artigo para abrir. As figuras foram extraídas dos próprios artigos. <b>Siglas sublinhadas: toque para ver o significado.</b></div>
 
 <nav><ol>
 <li><a href="#a6">LLM checando GDPR em apps Android</a> — o mais próximo da IC</li>
@@ -346,4 +350,77 @@ a.src{font-size:.82rem;color:var(--acc)}
 <a class="top" href="#topo">↑ topo</a>
 </div></details>
 
-</main></body></html>
+</main>
+<div id="pop" role="dialog" aria-live="polite"><button aria-label="Fechar">×</button><b></b><span></span></div>
+<script>
+const G={
+"GDPR":"General Data Protection Regulation — regulamento geral de proteção de dados da União Europeia (2018). Equivalente europeu da LGPD.",
+"LGPD":"Lei Geral de Proteção de Dados (Lei 13.709/2018), a lei brasileira.",
+"CCPA":"California Consumer Privacy Act — lei de privacidade da Califórnia (2020).",
+"HIPAA":"Health Insurance Portability and Accountability Act — lei dos EUA sobre privacidade de dados de saúde.",
+"PCI DSS":"Payment Card Industry Data Security Standard — padrão de segurança exigido de quem processa cartão de crédito.",
+"SOC":"System and Organization Controls — relatório de auditoria de controles de segurança de um fornecedor.",
+"FedRAMP":"Federal Risk and Authorization Management Program — certificação exigida pelo governo dos EUA para serviços de nuvem.",
+"EDPB":"European Data Protection Board — comitê europeu que publica guias oficiais de interpretação do GDPR.",
+"DPO":"Data Protection Officer — encarregado de proteção de dados (na LGPD, o “encarregado”).",
+"IC":"Iniciação Científica.",
+"LLM":"Large Language Model — modelo de linguagem grande (GPT, Llama, Claude…).",
+"RAG":"Retrieval-Augmented Generation — antes de perguntar ao LLM, busca trechos relevantes num conjunto de documentos e os coloca no prompt.",
+"GPT-4o":"Modelo de linguagem da OpenAI (2024).",
+"GPT-3.5":"Modelo de linguagem da OpenAI, geração anterior ao GPT-4.",
+"BERT":"Bidirectional Encoder Representations from Transformers — modelo de linguagem do Google (2018), muito usado para classificar texto.",
+"RoBERTa":"Robustly optimized BERT approach — versão melhorada do BERT (Meta).",
+"TraceBERT":"Variante do BERT treinada para ligar issues a código (rastreabilidade).",
+"LDA":"Latent Dirichlet Allocation — técnica estatística clássica que agrupa textos por tópicos.",
+"TF-IDF":"Term Frequency–Inverse Document Frequency — peso de uma palavra num texto: frequente nele e rara nos demais = importante.",
+"LRT":"Legal Requirements Traceability — rastreabilidade entre requisitos de software e dispositivos legais.",
+"F1":"Média harmônica de precisão e recall (peso igual para os dois).",
+"F2":"Como o F1, mas dando mais peso ao recall do que à precisão.",
+"AUC":"Area Under the Curve — área sob a curva ROC; 1 = separa perfeitamente positivos de negativos, 0,5 = aleatório.",
+"MR":"Macro Recall — recall calculado por requisito e depois feita a média.",
+"VP":"Verdadeiro positivo — a ferramenta disse SIM e era SIM.",
+"FP":"Falso positivo — a ferramenta disse SIM, mas era NÃO (alarme falso).",
+"FN":"Falso negativo — a ferramenta disse NÃO, mas era SIM (algo que passou despercebido).",
+"κ":"Kappa (de Fleiss) — mede a concordância entre anotadores descontando o acaso; acima de 0,8 é concordância muito alta.",
+"CI":"Continuous Integration — integração contínua: testes/checagens rodando automaticamente a cada mudança no código.",
+"SEV":"Site EVent — nome interno da Meta para um incidente formal (com investigação e revisão posterior).",
+"PII":"Personally Identifiable Information — informação que identifica uma pessoa (≈ dado pessoal).",
+"E2E":"End-to-end — testes de ponta a ponta, que exercitam o sistema inteiro como um usuário faria.",
+"RPC":"Remote Procedure Call — chamada de função feita a outro serviço pela rede.",
+"AWS":"Amazon Web Services — a nuvem da Amazon.",
+"S3":"Simple Storage Service — serviço de armazenamento de arquivos da AWS (organizado em “buckets”).",
+"HSM":"Hardware Security Module — dispositivo físico que guarda e gerencia chaves criptográficas.",
+"DES":"Data Encryption Standard — algoritmo de criptografia antigo, hoje considerado inseguro (quebrável por força bruta).",
+"HTTPS":"HTTP com criptografia (TLS) — a comunicação web segura.",
+"SQL":"Structured Query Language — linguagem de consulta a bancos de dados relacionais. “SQL injection” é um ataque que injeta comandos nessas consultas.",
+"JSON":"JavaScript Object Notation — formato de texto para dados estruturados.",
+"APK":"Android Package — o arquivo instalável de um app Android.",
+"ID":"Identificador.",
+"CrUX":"Chrome User Experience Report — ranking do Google dos sites mais acessados pelos usuários do Chrome.",
+"OPP-115":"Dataset de 115 políticas de privacidade anotadas por especialistas (2016), anterior ao GDPR.",
+"PPGDPR":"Dataset de frases de políticas de privacidade de apps anotadas segundo o art. 13 do GDPR.",
+"C3PA":"Dataset de políticas de privacidade anotadas segundo a CCPA (2024).",
+"ICSE-SEIP":"International Conference on Software Engineering — trilha Software Engineering in Practice (indústria).",
+"ASE":"International Conference on Automated Software Engineering.",
+"FSE":"ACM International Conference on the Foundations of Software Engineering.",
+"USENIX":"Associação que organiza o USENIX Security, uma das principais conferências de segurança.",
+"UE":"União Europeia.",
+"EUA":"Estados Unidos."
+};
+const keys=Object.keys(G).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+const re=new RegExp("(^|[^\\w-])("+keys.join("|")+")(s?)(?![\\w-])","g");
+const walk=document.createTreeWalker(document.querySelector("main"),NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("code,a,h1,abbr,script,style")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
+for(const n of nodes){const t=n.nodeValue;re.lastIndex=0;if(!re.test(t))continue;
+ const f=document.createDocumentFragment();let last=0;re.lastIndex=0;let m;
+ while((m=re.exec(t))){const s=m.index+m[1].length;f.append(t.slice(last,s));
+  const a=document.createElement("abbr");a.className="g";a.tabIndex=0;a.dataset.k=m[2];a.textContent=m[2]+m[3];f.append(a);last=s+m[2].length+m[3].length;}
+ f.append(t.slice(last));n.replaceWith(f);}
+const pop=document.getElementById("pop");
+function show(k){pop.querySelector("b").textContent=k;pop.querySelector("span").textContent=G[k];pop.style.display="block";}
+document.addEventListener("click",e=>{const a=e.target.closest("abbr.g");
+ if(a){e.preventDefault();e.stopPropagation();show(a.dataset.k);return;}
+ if(e.target.closest("#pop button")||!e.target.closest("#pop"))pop.style.display="none";},true);
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("abbr.g"))show(e.target.dataset.k);if(e.key==="Escape")pop.style.display="none";});
+</script>
+</body></html>
