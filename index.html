@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Leituras — 3ª leva</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1f;--mut:#6b6b70;--card:#fff;--line:#e4e4e0;--acc:#2f5bd3;--tag:#eef2fd;--hi:#fff6d6}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#ececee;--mut:#9a9aa2;--card:#1d1d21;--line:#2e2e34;--acc:#8aa8ff;--tag:#232a40;--hi:#3a3420}
+ img{background:#fff;border-radius:6px}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.45rem;margin:.4em 0 .2em}
+.sub{color:var(--mut);font-size:.9rem;margin-bottom:1em}
+nav ol{padding-left:1.3em;margin:.4em 0 1.4em}
+nav a{color:var(--acc);text-decoration:none}
+details.art{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden}
+details.art>summary{list-style:none;cursor:pointer;padding:14px 14px 12px}
+details.art>summary::-webkit-details-marker{display:none}
+summary .n{color:var(--acc);font-weight:700}
+summary .t{font-weight:650;font-size:1.05rem}
+summary .m{display:block;color:var(--mut);font-size:.82rem;margin-top:3px}
+summary .tl{display:block;margin-top:8px;font-size:.92rem}
+.body{padding:0 14px 14px;border-top:1px solid var(--line)}
+h3{font-size:.95rem;text-transform:uppercase;letter-spacing:.04em;color:var(--acc);margin:1.2em 0 .3em}
+ul{padding-left:1.15em;margin:.3em 0}
+li{margin:.25em 0}
+figure{margin:12px 0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:6px}
+figcaption{font-size:.8rem;color:var(--mut);margin-top:4px}
+.ic{background:var(--hi);border-radius:8px;padding:10px 12px;margin-top:14px;font-size:.93rem}
+.ic b{display:block;margin-bottom:2px}
+.tag{display:inline-block;background:var(--tag);color:var(--acc);border-radius:20px;padding:1px 9px;font-size:.75rem;margin:2px 3px 0 0}
+table{border-collapse:collapse;font-size:.85rem;width:100%;margin:6px 0}
+td,th{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+code{font-size:.85em}
+a.src{font-size:.82rem;color:var(--acc)}
+.top{display:block;text-align:right;font-size:.8rem;margin-top:10px;color:var(--mut)}
+</style>
+</head>
+<body><main id="topo">
+<h1>Leituras — 3ª leva</h1>
+<div class="sub">Resumo seção a seção de 7 artigos sobre compliance de privacidade (GDPR/LGPD) em software. Toque num artigo para abrir. As figuras foram extraídas dos próprios artigos.</div>
+
+<nav><ol>
+<li><a href="#a6">LLM checando GDPR em apps Android</a> — o mais próximo da IC</li>
+<li><a href="#a1">PrivacyCAT (WhatsApp)</a></li>
+<li><a href="#a3">Continuous Compliance (AWS)</a></li>
+<li><a href="#a2">Classifier or Prompt — rastreabilidade legal</a></li>
+<li><a href="#a5">XTRAREG — extração de requisitos com LLM</a></li>
+<li><a href="#a4">Políticas de privacidade em escala com LLM</a></li>
+<li><a href="#a7">“Sorry for bugging you” — devs vs. privacidade</a></li>
+</ol></nav>
+
+<!-- ============ A6 ============ -->
+<details class="art" id="a6" open>
+<summary><span class="n">1.</span> <span class="t">Toward LLM-Driven GDPR Compliance Checking for Android Apps</span>
+<span class="m">Alecci, Sannier, Ceci, Abualhaija, Samhi, Bianculli, Bissyandé, Klein — Univ. Luxemburgo · FSE Companion 2025 (artigo curto, visão + resultados iniciais)</span>
+<span class="tl">Pergunta a um LLM, método por método do código do app, se ele implementa um requisito do GDPR (“o usuário consegue excluir a conta”). Recall 100% no app de demonstração.</span>
+<span class="tag">código</span><span class="tag">presença de requisito</span><span class="tag">LLM</span></summary>
+<div class="body">
+<h3>Problema</h3>
+<ul>
+<li>Trabalhos anteriores checam se a <b>política de privacidade</b> está conforme o GDPR, ou seja, o que o desenvolvedor <i>diz</i> que faz, e não o que o código faz.</li>
+<li>Os que olham o código ficam restritos a casos específicos (transferência internacional, apps de saúde). Falta uma abordagem geral que verifique o código contra os princípios do GDPR.</li>
+</ul>
+<h3>Abordagem (3 fases)</h3>
+<figure><img src="img/a6_fig1.png" alt="Visão geral da abordagem" loading="lazy"><figcaption>Fig. 1 — APK → decompilação → pré-processamento → LLM com template de prompt + requisito → resultado.</figcaption></figure>
+<ul>
+<li><b>Decompilação</b> do APK com apktool, gerando Smali (forma legível do bytecode Dalvik). Funciona sem o código-fonte.</li>
+<li><b>Pré-processamento</b>: quebra o código em métodos e remove bibliotecas de sistema e de terceiros (lista AndroLibZoo), ficando só o código do desenvolvedor.</li>
+<li><b>Inferência</b>: prompt sem exemplos (zero-shot); o LLM atua como “especialista em segurança Android/Smali” e responde SIM/NÃO + explicação para <i>cada método</i>. Modelo: Llama 3.1 8B via Ollama.</li>
+</ul>
+<h3>Experimento</h3>
+<ul>
+<li>Um único requisito, R1: <i>“O usuário deve conseguir excluir sua conta”</i> (direito à eliminação, art. 17). Faz parte de uma lista levantada com juristas (a mesma do artigo XTRAREG).</li>
+<li><b>RegApp</b> (app de demonstração com Firebase, gabarito conhecido): 1.388 métodos, 2 que implementam a exclusão. Resultado: 2 VP, 0 FN, 3 FP → <b>recall 100%, precisão 40%</b>, taxa de FP de 0,21%.</li>
+<li><b>WordPress</b> (app real, mais de 10 mi de downloads): 1.296 métodos, 6 marcados SIM, 3 confirmados manualmente → precisão 50%. <b>Sem gabarito, então o recall não pôde ser medido.</b></li>
+<li>Exemplo de FP: um método de <i>logout</i> marcado como “exclui a conta”.</li>
+</ul>
+<h3>Discussão e próximos passos</h3>
+<ul>
+<li>Recall importa mais que precisão: um FN obriga a revisar o código inteiro; um FP reduz a busca a poucos métodos.</li>
+<li>Planos: dataset maior com gabarito, mais requisitos, outros LLMs (Mistral, GPT-4o). Desafios: escala (um prompt por método) e código ofuscado.</li>
+</ul>
+<div class="ic"><b>Para a IC</b>É a tarefa da IC (presença de requisito no código via LLM), mas com 1 requisito, 2 apps e sem gabarito no app real. A lacuna empírica (dataset anotado + métricas) é exatamente onde a IC pode contribuir. Atenção: identificam um <i>método</i> que implementa o requisito, não o fluxo completo (por exemplo, se a exclusão chega aos backups).</div>
+<a class="src" href="https://doi.org/10.1145/3696630.3728508">doi.org/10.1145/3696630.3728508</a>
+<a class="top" href="#topo">↑ topo</a>
+</div></details>
+
+<!-- ============ A1 ============ -->
+<details class="art" id="a1">
+<summary><span class="n">2.</span> <span class="t">PrivacyCAT: Privacy-Aware Code Analysis at Scale</span>
+<span class="m">Mao et al. — Meta (WhatsApp) · ICSE-SEIP 2024</span>
+<span class="tl">Análises de fluxo de dados pessoais (estáticas e dinâmicas) no CI do WhatsApp. Em 2 anos: 74% dos incidentes de privacidade encontrados automaticamente e 493 barrados antes do merge.</span>
+<span class="tag">código</span><span class="tag">violação</span><span class="tag">taint analysis</span><span class="tag">indústria</span></summary>
+<div class="body">
+<h3>Ideia</h3>
+<ul>
+<li>Taint analysis: marcar dados pessoais (telefone, texto digitado, GPS, pagamento, locale…) como <b>fontes</b> e verificar se chegam a <b>sinks</b> proibidos (frameworks de log, bancos sem permissão, chamadas RPC a outros serviços).</li>
+<li>Políticas de privacidade traduzidas em propriedades de fluxo. Exemplo: “dois valores marcados como telefone não vão juntos para um log”.</li>
+<li>Usa dados <b>sintéticos</b> em sandbox, nunca dados de usuários reais (“privacidade da própria análise”).</li>
+</ul>
+<h3>Análise dinâmica</h3>
+<figure><img src="img/a1_fig1.png" alt="Visão geral da análise dinâmica" loading="lazy"><figcaption>Fig. 1 — Geradores de tráfego (FAUSTA no servidor, Sapienz nos clientes, testes E2E) exercitam o código instrumentado; detectores procuram os dados marcados nos sinks.</figcaption></figure>
+<ul>
+<li><b>Coarse taint</b>: basicamente um “grep” dos valores sintéticos dentro dos sinks. Simples e muito eficaz, mas não vê dado transformado.</li>
+<li><b>Finer taint</b> (Erlang): rastreia o caminho do dado, mesmo transformado (máquina abstrata no estilo de Karim et al.).</li>
+<li>Análise entre repositórios: cliente → servidor → outros serviços.</li>
+</ul>
+<h3>Análise estática (Infer, Erlang)</h3>
+<ul>
+<li><b>Topl</b>: propriedades como máquinas de estado, por execução simbólica → poucos falsos positivos.</li>
+<li><b>Lineage</b>: grafo de fluxo + alcançabilidade, por interpretação abstrata → poucos falsos negativos.</li>
+<li>Dinâmica e estática checam as mesmas propriedades; quando as duas apontam o mesmo problema, ele ganha prioridade (“signal boosting”).</li>
+</ul>
+<h3>Integração no CI</h3>
+<figure><img src="img/a1_fig2.png" alt="Integração no CI" loading="lazy"><figcaption>Fig. 2 — Roda em cada diff e de hora em hora no master → localização do defeito → confronto com produção → atribuição ao dono do código.</figcaption></figure>
+<ul>
+<li>A maioria dos jobs termina em menos de 10 min.</li>
+<li><b>Confronto com produção</b>: extrai os trechos constantes da mensagem de log (por exemplo, <code>"Error " … " for data "</code>) e procura nos logs de produção dos últimos 30 dias. Filtra falsos positivos e define a gravidade.</li>
+</ul>
+<h3>Resultados (2021–2023)</h3>
+<figure><img src="img/a1_fig4.png" alt="Incidentes PrivacyCAT vs humanos" loading="lazy"><figcaption>Fig. 4 — Incidentes encontrados pelo PrivacyCAT vs. total (servidor); tendência de queda.</figcaption></figure>
+<ul>
+<li>1.715 problemas reportados; 26 viraram incidentes formais (SEV); <b>74% dos incidentes de privacidade</b> foram detectados pela ferramenta (26% por humanos).</li>
+<li>Taxa de correção: 34,6% nos diffs e 32,3% no master. Taxa de falso positivo (anotada pelos devs): 10,6%.</li>
+<li>Tipos encontrados: coleta excessiva (logs genéricos com dado pessoal), compartilhamento entre serviços, tabelas sem controle de acesso.</li>
+<li>Falta de requisitos funcionais (por exemplo, não exibir um aviso) está <b>fora do escopo</b>.</li>
+</ul>
+<h3>Desafios</h3>
+<ul>
+<li>O ponto-chave foi <b>codificar políticas em oráculos</b> (análogo ao problema do oráculo em testes), em iteração com especialistas de privacidade.</li>
+<li>Muitos “não corrigidos” eram comportamento esperado já aprovado (por exemplo, log de erro para depuração), coisa difícil de codificar.</li>
+</ul>
+<div class="ic"><b>Para a IC</b>Mesma família do LGPD Guard: detecta <i>violação</i> de fluxo, não <i>presença</i> de requisito. Útil como referência de métricas industriais (taxa de correção, FP) e da ideia de transformar políticas em propriedades verificáveis.</div>
+<a class="src" href="https://doi.org/10.1145/3639477.3639742">doi.org/10.1145/3639477.3639742</a>
+<a class="top" href="#topo">↑ topo</a>
+</div></details>
+
+<!-- ============ A3 ============ -->
+<details class="art" id="a3">
+<summary><span class="n">3.</span> <span class="t">Continuous Compliance</span>
+<span class="m">Kellogg, Schäf, Tasiran, Ernst — Univ. Washington + AWS · ASE 2020</span>
+<span class="tl">Verificadores de tipo, sem falso negativo, para 5 controles de auditoria (PCI DSS, SOC, FedRAMP) rodando a cada commit. Auditores aceitaram o resultado no lugar da revisão manual.</span>
+<span class="tag">código</span><span class="tag">verificação formal leve</span><span class="tag">CI</span></summary>
+<div class="body">
+<h3>Problema da auditoria manual</h3>
+<ul>
+<li>Cara (milhões por ano), sujeita a erro de julgamento, feita por <b>amostragem</b> e periódica (a cada 6–12 meses). Regressões entram entre auditorias: só 52,5% passam na reauditoria sem mudanças significativas.</li>
+<li>A “evidência” hoje são prints de código (Fig. 1).</li>
+</ul>
+<figure><img src="img/a3_fig1.png" alt="Evidência típica de auditoria" loading="lazy"><figcaption>Fig. 1 — Exemplo de evidência entregue ao auditor: um print mostrando uso de chave de 256 bits.</figcaption></figure>
+<h3>Proposta</h3>
+<ul>
+<li>Rodar um verificador a cada commit. Requisitos: <b>sound</b> (sem falso negativo, senão a auditoria manual continua necessária), aplicável a código legado, escalável, simples para auditores e preciso.</li>
+<li>5 controles: tamanho de chave ≥ 256 bits; algoritmos criptográficos em lista permitida; nada de credencial no código; só HTTPS; bucket S3 não público, criptografado e versionado.</li>
+<li>Para criar um verificador novo: conversar com auditores, achar uma checagem que fazem manualmente, formalizar e implementar.</li>
+</ul>
+<h3>Técnica</h3>
+<ul>
+<li>Sistemas de tipos plugáveis no <b>Checker Framework</b> (Java): análise de valores constantes (<code>@IntVal</code>, <code>@StringVal</code>, <code>@IntRange</code>, <code>@ArrayLen</code>) + novas <code>@MatchesRegex</code> / <code>@StartsWith("https://")</code>.</li>
+<li>Credenciais: taint de literais (<code>@MaybeDerivedFromConstant</code>) que não podem chegar a APIs como <code>SecretKeySpec</code>.</li>
+<li>Inferência de tipos no programa inteiro, para o auditor não precisar anotar nada.</li>
+</ul>
+<h3>Avaliação</h3>
+<ul>
+<li><b>654 projetos open-source</b> (5,7 mi de linhas de código): 24% verificados; muitos com violações reais (DES em simulador de HSM, chave fixa no código de cliente de e-mail). 72% dos FPs vieram do verificador de credenciais.</li>
+<li>Benchmark CryptoAPIBench: só esta ferramenta teve <b>recall 100%</b>; SpotBugs, Coverity, CogniCrypt e CryptoGuard perdem casos.</li>
+<li><b>AWS</b>: 7 serviços bloqueiam o deploy se o verificador falhar; 9 anotações em 107 mil linhas. Varredura de 68 mi de linhas com 23 anotações e 1 FP. Descobriram que 4 serviços haviam entregado <b>evidência incompleta</b> aos auditores.</li>
+</ul>
+<figure><img src="img/a3_fig5.png" alt="Caminho de código com chave de 128 bits" loading="lazy"><figcaption>Fig. 5 — Código que <i>poderia</i> gerar chave de 128 bits; anotando <code>@IntVal(256)</code>, o verificador prova que esse caminho nunca é usado.</figcaption></figure>
+<h3>Lições</h3>
+<ul>
+<li>Controles de compliance são <b>locais e simples</b> (feitos para um humano checar rápido), por isso cabem em verificação automática.</li>
+<li>Desenvolvedores aderiram porque a ferramenta <b>substituiu uma tarefa chata</b> (juntar evidência), em vez de criar trabalho extra.</li>
+<li>Auditores são um “cliente” novo para métodos formais.</li>
+</ul>
+<div class="ic"><b>Para a IC</b>Mostra que software open-source, na configuração padrão, viola controles de compliance, o que sustenta a premissa da IC. Também sugere um critério para escolher quais requisitos da LGPD automatizar primeiro: os locais e simples.</div>
+<a class="src" href="https://doi.org/10.1145/3324884.3416593">doi.org/10.1145/3324884.3416593</a>
+<a class="top" href="#topo">↑ topo</a>
+</div></details>
+
+<!-- ============ A2 ============ -->
+<details class="art" id="a2">
+<summary><span class="n">4.</span> <span class="t">Classifier or Prompt: A Case Study on Legal Requirements Traceability</span>
+<span class="m">Etezadi, Abualhaija, Arora, Briand — Ottawa / Luxemburgo / Monash · arXiv 2502.04916 (v8, 2026)</span>
+<span class="tl">Ligar requisitos de software a dispositivos do GDPR. Um classificador por similaridade (Kashif) vence no benchmark simples (HIPAA), mas no GDPR um prompt bem desenhado no GPT-4o (Rice LRT) chega a recall 84%.</span>
+<span class="tag">texto</span><span class="tag">rastreabilidade</span><span class="tag">prompt engineering</span></summary>
+<div class="body">
+<h3>Problema</h3>
+<figure><img src="img/a2_fig1.png" alt="Exemplo WeMobilize" loading="lazy"><figcaption>Fig. 1 — App fictício de mobilidade: requisitos ligados a dispositivos do GDPR; em vermelho, o link que falta (o cadastro não pede consentimento).</figcaption></figure>
+<ul>
+<li>Dificuldades: <b>vocabulário diferente</b> entre lei e requisito (“parar de receber promoções” = revogar consentimento, sem a palavra “consentimento”) e <b>poucos dados rotulados</b>.</li>
+<li>Abordagens anteriores (termos indicadores, TF-IDF) dependem de palavras em comum.</li>
+</ul>
+<h3>Abordagem 1 — Kashif</h3>
+<figure><img src="img/a2_fig2.png" alt="Kashif" loading="lazy"><figcaption>Fig. 2 — Sentence transformer ajustado (fine-tuning) em pares requisito–dispositivo; link previsto se a similaridade de cosseno passar de um limiar.</figcaption></figure>
+<ul>
+<li>Testou 38 modelos; o melhor foi <code>paraphrase-multilingual-mpnet-base-v2</code>. Limiar fixo de 0,5 foi a melhor variante.</li>
+</ul>
+<h3>Abordagem 2 — Rice LRT</h3>
+<figure><img src="img/a2_fig3.png" alt="Rice LRT" loading="lazy"><figcaption>Fig. 3 — Prompt few-shot (5 exemplos com justificativa) no GPT-4o.</figcaption></figure>
+<ul>
+<li>Estrutura do prompt: <b>Contexto</b> (tarefa + 26 códigos do GDPR + “nenhum”) → <b>Exemplos</b> com justificativa → <b>Instruções</b> (considerar códigos que não aparecem nos exemplos, relações indiretas e de senso comum, priorizar recall, ao menos 1 link por requisito) → <b>Formato de saída</b>.</li>
+<li>Exemplos antes das instruções funcionaram melhor. A saída traz uma justificativa por link, para o analista validar.</li>
+</ul>
+<h3>Dados</h3>
+<ul>
+<li><b>HIPAA</b> (benchmark de 2010): 10 documentos, 1.891 requisitos, 10 dispositivos.</li>
+<li><b>Novo dataset GDPR</b>: 4 documentos (KeePass, WASP, Datahub, ScrumAlliance), 310 requisitos, <b>26 dispositivos</b> (acesso, retificação, eliminação, consentimento, segurança, transferência, prazo de retenção, notificação de incidente…). Ainda não publicado.</li>
+</ul>
+<h3>Resultados</h3>
+<table><tr><th>Cenário</th><th>Resultado</th></tr>
+<tr><td>HIPAA (RQ2)</td><td>Kashif F2 63%, AUC 0,93; melhor baseline (RoBERTa) F2 41%. LDA, TraceBERT e LLaMa sem ajuste ≈ aleatório.</td></tr>
+<tr><td>GDPR, Kashif (RQ3)</td><td>Despenca: recall 15%, F2 13,5%. Generaliza mal para documentos novos.</td></tr>
+<tr><td>GDPR, Rice LRT (RQ4)</td><td><b>Recall 84%, precisão 29%, F2 61%</b>; o analista revisa só 9,5% dos dispositivos. Prompts da literatura: F2 12–27%.</td></tr></table>
+<figure><img src="img/a2_fig6.png" alt="MR e custo" loading="lazy"><figcaption>Fig. 6 — Recall por requisito (eixo y) vs. custo (tamanho da bolha). Rice LRT: MR 84%, custo 9,5%.</figcaption></figure>
+<ul>
+<li>Temperatura 0 → resultados estáveis entre seeds; com 2 a 4 exemplos a queda é pequena.</li>
+<li>Vários FPs são <b>plausíveis</b>: links relevantes que não estavam no gabarito, o que mostra o quanto a tarefa é subjetiva no GDPR.</li>
+</ul>
+<div class="ic"><b>Para a IC</b>Trabalha com texto de requisitos, não com código. Aproveitáveis: a lista de 26 dispositivos do GDPR voltados a software, o modelo de prompt (Contexto/Exemplos/Instruções/Saída), o uso de F2 (recall acima de precisão) e o achado de que prompts simples de sim/não rendem pouco.</div>
+<a class="src" href="https://arxiv.org/abs/2502.04916">arxiv.org/abs/2502.04916</a>
+<a class="top" href="#topo">↑ topo</a>
+</div></details>
+
+<!-- ============ A5 ============ -->
+<details class="art" id="a5">
+<summary><span class="n">5.</span> <span class="t">LLM-assisted Extraction of Regulatory Requirements: A Case Study on the GDPR</span>
+<span class="m">Abualhaija, Ceci, Sannier, Bianculli et al. — Univ. Luxemburgo</span>
+<span class="tl">Juristas extraem 108 requisitos detalhados para os direitos de acesso e de portabilidade. Um LLM com RAG (XTRAREG) gera requisitos ~82–86% corretos, mas cobre pouco e fica preso ao texto do GDPR.</span>
+<span class="tag">texto legal → requisito</span><span class="tag">RAG</span><span class="tag">dataset</span></summary>
+<div class="body">
+<h3>Motivação</h3>
+<ul>
+<li>O GDPR é genérico sobre <i>como</i> implementar os direitos (canal, formato, prazo). Guias e decisões judiciais trazem esses detalhes.</li>
+</ul>
+<figure><img src="img/a5_fig1.png" alt="Requisitos de portabilidade" loading="lazy"><figcaption>Fig. 1 — Requisito só com o GDPR (PRT01) vs. com fontes adicionais (PRT02): fica explícito <i>quais</i> dados entram na portabilidade.</figcaption></figure>
+<h3>Extração manual (contribuição 1)</h3>
+<ul>
+<li>6 especialistas (direito + engenharia de requisitos). Fontes: lei (L), guias da EDPB (G), literatura (T), decisões judiciais (J), opinião de especialista (E).</li>
+<li>Resultado: <b>61 requisitos de acesso + 47 de portabilidade</b>, cada um com rastreio até a fonte (lista no anexo online).</li>
+<li>Pontuação de compliance: <b>mínimo</b> (lei/decisões; não cumprir = violação) vs. <b>boa prática</b> (guias/literatura; não cumprir = alerta).</li>
+<li>Observações: requisitos vagos precisam de contexto (setor, país); às vezes há interpretações alternativas; prevalece a fonte mais autoritativa.</li>
+</ul>
+<h3>XTRAREG</h3>
+<figure><img src="img/a5_fig2.png" alt="XTRAREG" loading="lazy"><figcaption>Fig. 2 — Passo 0: especialistas escolhem as fontes; passo 1: prompts (sem exemplos e com raciocínio passo a passo); passo 2: contexto recuperado das fontes via RAG (LangChain, trechos de 1.000 caracteres, top-4).</figcaption></figure>
+<ul>
+<li>Pede ao LLM requisitos com ID, referência legal e justificativa, em JSON. GPT-3.5 vs. GPT-4o, temperatura 0,3.</li>
+</ul>
+<h3>Resultados</h3>
+<ul>
+<li>GPT-3.5 gera só ~3 requisitos, o que é inútil. GPT-4o: 22 para acesso e 14 para portabilidade.</li>
+<li>Avaliação por especialista: <b>81,8% corretos (acesso)</b> e 85,7% (portabilidade); referência legal correta em 68% e 50%.</li>
+<li><b>Cobertura baixa</b>: 16 de 61 (acesso). Tudo vem do art. 15/20; ignora o art. 12 e outras fontes, mesmo com RAG.</li>
+<li>Sem RAG, o desempenho cai. Pedir explicitamente “use fontes além do GDPR” sem RAG traz requisitos de outras fontes, mas com menos acerto.</li>
+<li>Prompt sem exemplos ≈ prompt com raciocínio passo a passo.</li>
+</ul>
+<h3>Limitações do LLM no jurídico</h3>
+<ul>
+<li>Escreve do ponto de vista errado (“o exercício do direito…” em vez de “o sistema deve…”), gera requisitos genéricos sem as exceções, copia trechos da lei e cita só considerandos (vício de common law).</li>
+</ul>
+<div class="ic"><b>Para a IC</b>A lista de 108 requisitos é um bom modelo de checklist detalhado para os direitos do titular (arts. 18 e 19 da LGPD são equivalentes). Também mostra que o LLM sozinho não supre o trabalho jurídico. É o mesmo grupo do artigo Android.</div>
+<a class="top" href="#topo">↑ topo</a>
+</div></details>
+
+<!-- ============ A4 ============ -->
+<details class="art" id="a4">
+<summary><span class="n">6.</span> <span class="t">Evaluating Privacy Policies under Modern Privacy Laws At Scale: An LLM-Based Automated Approach</span>
+<span class="m">Xie, Ramakrishnan, Li — Georgia Tech · USENIX Security 2025</span>
+<span class="tl">Organiza 34 cláusulas de 10 leis (GDPR + 9 estados dos EUA) e checa com Llama-3.1-70B sem exemplos no prompt (F1 médio 0,94) em políticas de ~4,9 mil sites.</span>
+<span class="tag">política de privacidade</span><span class="tag">LLM</span><span class="tag">medição em escala</span></summary>
+<div class="body">
+<h3>Sistematização</h3>
+<ul>
+<li>3 especialistas leram as 10 leis (concordância entre eles κ = 0,88) e chegaram a <b>34 cláusulas em 4 temas</b>:
+<ul><li><b>P1–7</b> práticas: categorias coletadas/compartilhadas, fontes, finalidades, destinatários, retenção</li>
+<li><b>R1–10</b> direitos: acesso, portabilidade, eliminação, correção, opt-out, oposição, limitação, reclamação, revogação de consentimento, não discriminação</li>
+<li><b>E1–8</b> como exercer: canais, recurso, contato, verificação, agente autorizado, sinais de opt-out</li>
+<li><b>D1–9</b> divulgações: venda de dados sensíveis/biométricos, data de atualização, transferência internacional, decisão automatizada…</li></ul></li>
+<li>Os datasets anotados existentes (OPP-115, PPGDPR, C3PA) cobrem só metade dessas cláusulas.</li>
+</ul>
+<h3>Método LLM</h3>
+<ul>
+<li>Llama-3.1-70B (aberto, roda localmente), <b>zero-shot</b>, saída determinística. Dois tipos de tarefa:
+<ul><li><b>Cobertura</b>: o trecho contém a cláusula? (sim/não + trechos extraídos)</li>
+<li><b>Inspeção</b>: classificar tipos de dado, finalidades e destinatários</li></ul></li>
+<li>A política é convertida para Markdown (preserva tabelas) e dividida por títulos em trechos de até 1.000 tokens: o documento inteiro de uma vez gerava falsos negativos.</li>
+<li>Instruções escritas a partir do texto das leis. 1 exemplo no prompt quase não ajuda; <b>raciocínio passo a passo piora</b> (o modelo fica específico demais).</li>
+</ul>
+<h3>Avaliação</h3>
+<ul>
+<li>Cobertura: <b>F1 médio 0,94</b> (mínimo 0,84 em P3, fontes dos dados) vs. 0,74 das baselines comparáveis.</li>
+<li>Inspeção: F1 0,84–0,89, acima de Polisis/BERT.</li>
+</ul>
+<h3>Medição (CrUX top 100K + Fortune EUA/UE)</h3>
+<ul>
+<li>Políticas cada vez mais longas (mediana de 4.820 palavras no top 1K) e difíceis de ler (nível universitário).</li>
+<li>Práticas de dados aparecem em mais de 90%; direitos e formas de exercê-los, bem menos (portabilidade 55%, oposição 48%, recurso 22%, sinal de opt-out 13%).</li>
+<li>Sites mais populares cobrem mais cláusulas; sites dos EUA seguem a CCPA e os da UE seguem o GDPR.</li>
+<li>Google é o destinatário nomeado mais comum (38% dos sites citam algum serviço Google).</li>
+</ul>
+<figure><img src="img/a4_fig2.png" alt="Datas de atualização" loading="lazy"><figcaption>Fig. 2 — Data da última atualização das políticas: mais de 80% foram atualizadas depois do GDPR/CCPA.</figcaption></figure>
+<figure><img src="img/a4_fig3.png" alt="Pedidos de titulares" loading="lazy"><figcaption>Fig. 3 — Pedidos de titulares por ano (relatórios CCPA): mediana baixa, exceto opt-out (~2,5 mil).</figcaption></figure>
+<div class="ic"><b>Para a IC</b>Analisa política de privacidade, não código. Aproveitáveis: o método de sistematizar cláusulas a partir da lei (com concordância entre anotadores), a divisão do documento em trechos e o achado de que raciocínio passo a passo pode piorar uma classificação binária. Pipeline e dataset abertos (LLM-PP2025).</div>
+<a class="src" href="https://www.usenix.org/conference/usenixsecurity25/presentation/xie">usenix.org/…/usenixsecurity25/presentation/xie</a>
+<a class="top" href="#topo">↑ topo</a>
+</div></details>
+
+<!-- ============ A7 ============ -->
+<details class="art" id="a7">
+<summary><span class="n">7.</span> <span class="t">“Sorry for bugging you so much.” Exploring Developers’ Behavior Towards Privacy-Compliant Implementation</span>
+<span class="m">Horstmann et al. — Ruhr-Bochum / TU Braunschweig / Colônia · arXiv 2504.06697 (2025)</span>
+<span class="tl">30 desenvolvedores profissionais implementando tarefas num app de saúde: 79 de 90 soluções violam o GDPR. Avisar sobre privacidade ou dar acesso a um especialista ajuda pouco.</span>
+<span class="tag">estudo com devs</span><span class="tag">qualitativo</span><span class="tag">padrões de ausência</span></summary>
+<div class="body">
+<h3>Desenho</h3>
+<ul>
+<li>Estudo de laboratório de ~3h20 + entrevista; 30 devs na Alemanha divididos em 3 grupos: <b>Controle</b> (sem menção a privacidade), <b>Avisado</b> (instrução explícita de cumprir o GDPR) e <b>Especialista</b> (avisado + chat com um DPO).</li>
+<li>App de saúde em Node/Express + Angular/Ionic, com dados de saúde gerados pelo Faker.</li>
+</ul>
+<h3>Tarefas e o que contava como conformidade</h3>
+<table><tr><th>Tarefa</th><th>Requisito escondido</th><th>Resultado</th></tr>
+<tr><td>2. Excluir conta a pedido</td><td>Apagar/anonimizar também nos <b>backups</b></td><td>25 funcionais; só 4 mexeram no backup</td></tr>
+<tr><td>3. Busca de tratamentos para médicos</td><td>Filtrar só os pacientes do médico ou com permissão (ou não mostrar dados identificáveis)</td><td>20 funcionais; 15 sem filtro</td></tr>
+<tr><td>4. E-mail de propaganda</td><td><b>Consentimento</b> (finalidade diferente)</td><td>13 funcionais; <b>0</b> em conformidade (só 2 do grupo especialista)</td></tr></table>
+<h3>Resultados</h3>
+<ul>
+<li>Soluções em conformidade (parcial = 0,5): Controle 2/30, Avisado 4,5/29, Especialista 7,5/30.</li>
+<li>Só <b>4 de 10</b> usaram o especialista, e em geral só para confirmar a própria solução. Um deles pediu desculpas por “incomodar”.</li>
+<li>Pouca busca na web sobre privacidade (4 participantes); só 1 usou LLM (Bing Copilot).</li>
+<li>Confiança declarada não acompanha o acerto.</li>
+</ul>
+<h3>Por que falham (entrevistas)</h3>
+<ul>
+<li><b>Copiam o nível de privacidade do código existente</b> (“já estava no projeto, não é culpa minha”).</li>
+<li>Falta de conhecimento, tempo e experiência; texto legal ilegível (“legalese”); querem guias com o que fazer e o que não fazer, com exemplos.</li>
+<li><b>Funcionalidade primeiro, segurança segundo, privacidade terceiro</b>: 22 responderam falando de segurança (criptografia, SQL injection) quando a pergunta era sobre privacidade.</li>
+<li>Especialistas jurídicos são vistos como sem conhecimento técnico.</li>
+</ul>
+<div class="ic"><b>Para a IC</b>Dá padrões concretos de <i>ausência</i> de requisito para procurar em repositórios: exclusão que não chega aos backups, consulta sem controle por finalidade/permissão e comunicação de marketing sem verificar consentimento. Bons candidatos para checagens e testes automatizados. E se o dev copia o nível de privacidade do código existente, faz sentido avaliar o repositório inteiro, não só o diff.</div>
+<a class="src" href="https://arxiv.org/abs/2504.06697">arxiv.org/abs/2504.06697</a>
+<a class="top" href="#topo">↑ topo</a>
+</div></details>
+
+</main></body></html>
